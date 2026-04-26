@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GastroScan - Diagnosa Maag &amp; GERD</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b25;
+    --card: #1e2130;
+    --border: #2a2f42;
+    --accent: #4f8ef7;
+    --accent2: #7c6af5;
+    --warn: #e09820;
+    --danger: #e85252;
+    --ok: #4fbc8a;
+    --text: #e8ecf5;
+    --muted: #6b7494;
+    --tag: #252a3d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Gradient accent bar */
+  .top-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--danger));
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 22px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-mark {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, #4f8ef7, #7c6af5);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px rgba(79,142,247,0.28);
+    flex-shrink: 0;
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .logo-text span {
+    font-size: 0.71rem;
+    color: var(--muted);
+    font-weight: 300;
+    display: block;
+    margin-top: 3px;
+  }
+
+  .badge-expert {
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.28);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── Main ── */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .step-dot {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: all 0.3s;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    background: var(--card);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .step-dot.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(79,142,247,0.4);
+  }
+
+  .step-dot.done {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: transparent; 
+  }
+
+  /* CSS checkmark for done state */
+  .step-dot.done::before,
+  .step-dot.done::after {
+    content: '';
+    position: absolute;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .step-dot.done::before {
+    width: 2px; height: 7px;
+    transform: rotate(-45deg) translate(2px, -1px);
+  }
+  .step-dot.done::after {
+    width: 2px; height: 11px;
+    transform: rotate(45deg) translate(2px, 1px);
+  }
+
+  .step-line {
+    flex: 1; height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .step-line-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* ── Section ── */
+  .section { display: none; animation: fadeIn 0.35s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 16px;
+  }
+
+  .section-head {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Icon box uses letter abbreviation, no emoji */
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .icon-gejala  { background: rgba(232,82,82,0.15);  color: var(--danger); }
+  .icon-makan   { background: rgba(79,188,138,0.12); color: var(--ok); }
+  .icon-gaya    { background: rgba(124,106,245,0.15); color: var(--accent2); }
+
+  .section-title-wrap h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .section-title-wrap p {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Symptom List ── */
+  .symptom-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .symptom-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .symptom-item:hover {
+    border-color: rgba(79,142,247,0.4);
+    background: rgba(79,142,247,0.04);
+  }
+
+  .symptom-item.checked {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.09);
+  }
+
+  /* CSS-only checkbox */
+  .checkbox {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    position: relative;
+    background: var(--tag);
+  }
+
+  .symptom-item.checked .checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .symptom-item.checked .checkbox::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 2px;
+    width: 5px; height: 9px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg);
+    border-radius: 1px;
+  }
+
+  .symptom-text { flex: 1; }
+
+  .symptom-name {
+    font-size: 0.87rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .symptom-desc {
+    font-size: 0.71rem;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  /* Frequency selector */
+  .freq-select {
+    background: var(--tag);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.73rem;
+    font-family: 'Sora', sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .symptom-item.checked .freq-select {
+    color: var(--accent);
+    border-color: rgba(79,142,247,0.3);
+  }
+
+  /* ── Scale ── */
+  .scale-question {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .scale-q-label {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .scale-options { display: flex; gap: 8px; }
+
+  .scale-opt {
+    flex: 1;
+    text-align: center;
+    padding: 9px 4px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .scale-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .scale-opt.selected {
+    background: rgba(79,142,247,0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── Navigation ── */
+  .nav-btns { display: flex; gap: 12px; margin-top: 8px; }
+
+  .btn-back {
+    padding: 13px 22px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-next {
+    flex: 1;
+    padding: 13px 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(79,142,247,0.22);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  /* ── Result ── */
+  .result-wrap { display: none; animation: fadeIn 0.4s ease; }
+
+  .result-main-card {
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+
+  .result-hero {
+    padding: 32px 36px;
+    background: linear-gradient(135deg, #1a1f35, #1e2438);
+    display: flex; align-items: center; gap: 22px;
+  }
+
+  /* Status circle replaces emoji */
+  .status-circle {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: 3px solid;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .status-ok     { background: rgba(79,188,138,0.15); border-color: var(--ok); }
+  .status-ringan { background: rgba(224,152,32,0.15); border-color: var(--warn); }
+  .status-warn   { background: rgba(224,152,32,0.15); border-color: var(--warn); }
+  .status-danger { background: rgba(232,82,82,0.15);  border-color: var(--danger); }
+
+  /* Inner icon per status */
+  .status-circle-inner {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-ok     .status-circle-inner { background: var(--ok); }
+  .status-ringan .status-circle-inner { background: var(--warn); }
+  .status-warn   .status-circle-inner { background: var(--warn); }
+  .status-danger .status-circle-inner { background: var(--danger); }
+
+  .result-meta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .result-meta p {
+    font-size: 0.81rem;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 430px;
+  }
+
+  .severity-bar-wrap {
+    padding: 22px 36px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+
+  .severity-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.71rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .severity-track {
+    height: 7px;
+    background: var(--surface);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .severity-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 1s ease;
+  }
+
+  /* ── Evidence Grid ── */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .ev-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+
+  .ev-card-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ev-title-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ev-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-bottom: 7px;
+    font-size: 0.79rem;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .ev-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  /* ── Recommendations ── */
+  .reco-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 12px;
+  }
+
+  .reco-card-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .reco-list { display: flex; flex-direction: column; gap: 9px; }
+
+  .reco-item {
+    display: flex; gap: 14px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: 10px;
+    align-items: flex-start;
+    border-left: 2px solid var(--accent);
+  }
+
+  .reco-num {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    min-width: 22px;
+    padding-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .reco-text {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  /* ── Disclaimer ── */
+  .disclaimer {
+    text-align: center;
+    font-size: 0.71rem;
+    color: var(--muted);
+    padding: 14px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .disclaimer strong { color: var(--text); }
+
+  /* ── Restart Button ── */
+  .btn-restart {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .btn-restart:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .header { padding: 16px 18px; }
+    .badge-expert { display: none; }
+    .section-card { padding: 20px; }
+    .evidence-grid { grid-template-columns: 1fr; }
+    .result-hero { flex-direction: column; text-align: center; padding: 24px; }
+    .result-meta p { max-width: 100%; }
+    .severity-bar-wrap { padding: 18px 24px; }
+    .scale-options { flex-wrap: wrap; }
+    .scale-opt { min-width: calc(50% - 4px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg width="24" height="22" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Simplified stomach outline -->
+        <path d="M7 3 C4 3 2 5 2 8 C2 12 3 15 5 17 C7 19 10 20 12 20 C16 20 20 18 21 15 C22 12 21 9 19 7 C17 5 15 4 14 4 C13 4 12 3 11 3 Z"
+          stroke="white" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 4 C15 2 16 1 17 2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>GastroScan</h1>
+      <span>Sistem Pakar Diagnosa Awal Maag &amp; GERD</span>
+    </div>
+  </div>
+  <div class="badge-expert">Forward Chaining</div>
+</div>
+
+<div class="main">
+
+  <!-- Progress indicator -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line"><div class="step-line-fill" id="line1" style="width:0%"></div></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line"><div class="step-line-fill" id="line2" style="width:0%"></div></div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-line"><div class="step-line-fill" id="line3" style="width:0%"></div></div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+
+  <!-- STEP 1: Gejala Fisik -->
+  <div class="section active" id="step1">
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-gejala">G</div>
+        <div class="section-title-wrap">
+          <h3>Gejala Fisik &amp; Nyeri</h3>
+          <p>Pilih semua gejala yang Anda rasakan (boleh lebih dari satu)</p>
+        </div>
+      </div>
+
+      <div class="symptom-list">
+        <div class="symptom-item" onclick="toggle(this, 'nyeriUlu')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Nyeri / perih ulu hati</div>
+            <div class="symptom-desc">Rasa sakit atau terbakar di area perut atas tengah</div>
+          </div>
+          <select class="freq-select" onclick="event.stopPropagation()" data-key="nyeriUlu-freq">
+            <option value="1">Kadang</option><option value="2">Sering</option><option value="3">Selalu</option>
+          </select>
+        </div>
+
+        <div class="symptom-item" onclick="toggle(this, 'mual')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Mual / ingin muntah</div>
+            <div class="symptom-desc">Rasa tidak nyaman di lambung yang memicu mual</div>
+          </div>
+          <select class="freq-select" onclick="event.stopPropagation()" data-key="mual-freq">
+            <option value="1">Kadang</option><option value="2">Sering</option><option value="3">Selalu</option>
+          </select>
+        </div>
+
+        <div class="symptom-item" onclick="toggle(this, 'kembung')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Perut kembung / begah</div>
+            <div class="symptom-desc">Rasa penuh, tidak nyaman, sering bersendawa</div>
+          </div>
+          <select class="freq-select" onclick="event.stopPropagation()" data-key="kembung-freq">
+            <option value="1">Kadang</option><option value="2">Sering</option><option value="3">Selalu</option>
+          </select>
+        </div>
+
+        <div class="symptom-item" onclick="toggle(this, 'heartburn')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Heartburn (rasa terbakar di dada)</div>
+            <div class="symptom-desc">Sensasi panas/terbakar dari perut naik ke dada atau tenggorokan</div>
+          </div>
+          <select class="freq-select" onclick="event.stopPropagation()" data-key="heartburn-freq">
+            <option value="1">Kadang</option><option value="2">Sering</option><option value="3">Selalu</option>
+          </select>
+        </div>
+
+        <div class="symptom-item" onclick="toggle(this, 'regurgitasi')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Regurgitasi (makanan/asam naik ke mulut)</div>
+            <div class="symptom-desc">Cairan asam atau makanan yang naik kembali ke kerongkongan/mulut</div>
+          </div>
+          <select class="freq-select" onclick="event.stopPropagation()" data-key="regurgitasi-freq">
+            <option value="1">Kadang</option><option value="2">Sering</option><option value="3">Selalu</option>
+          </select>
+        </div>
+
+        <div class="symptom-item" onclick="toggle(this, 'sakitSetelahMakan')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sakit memberat setelah makan</div>
+            <div class="symptom-desc">Nyeri atau ketidaknyamanan yang lebih parah sesaat setelah makan</div>
+          </div>
+        </div>
+
+        <div class="symptom-item" onclick="toggle(this, 'muntah')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Muntah (terutama darah / berwarna gelap)</div>
+            <div class="symptom-desc">Gejala serius yang perlu segera ditangani oleh tenaga medis</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-next" onclick="goTo(2)">
+        Lanjut: Pola Makan
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M3 7h8M8 4l3 3-3 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Pola Makan -->
+  <div class="section" id="step2">
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-makan">PM</div>
+        <div class="section-title-wrap">
+          <h3>Pola Makan</h3>
+          <p>Pilih kebiasaan makan yang sering Anda lakukan</p>
+        </div>
+      </div>
+
+      <div class="symptom-list">
+        <div class="symptom-item" onclick="toggle(this, 'telatMakan')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sering telat / skip makan</div>
+            <div class="symptom-desc">Sering melewatkan waktu makan atau jeda makan lebih dari 6 jam</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'makanPedas')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sering konsumsi makanan pedas</div>
+            <div class="symptom-desc">Makanan pedas 3 kali atau lebih per minggu</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'makanAsam')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sering konsumsi makanan asam</div>
+            <div class="symptom-desc">Jeruk, cuka, tomat, makanan fermentasi berlebihan</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'makanBerlemak')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sering konsumsi makanan berlemak tinggi</div>
+            <div class="symptom-desc">Gorengan, fast food, daging berlemak setiap hari</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'porsiLebihan')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sering makan dengan porsi berlebihan</div>
+            <div class="symptom-desc">Makan dalam jumlah besar hingga sangat kenyang</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'tidurSetelahMakan')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Langsung tidur / rebahan setelah makan</div>
+            <div class="symptom-desc">Berbaring dalam 1 jam setelah makan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="goTo(1)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="display:inline-block;vertical-align:middle;margin-right:4px">
+          <path d="M11 7H3M6 4L3 7l3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Kembali
+      </button>
+      <button class="btn-next" onclick="goTo(3)">
+        Lanjut: Kebiasaan
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M3 7h8M8 4l3 3-3 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Kebiasaan -->
+  <div class="section" id="step3">
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-gaya">KH</div>
+        <div class="section-title-wrap">
+          <h3>Kebiasaan &amp; Gaya Hidup</h3>
+          <p>Kebiasaan yang berpengaruh pada kondisi lambung</p>
+        </div>
+      </div>
+
+      <div class="symptom-list" style="margin-bottom:20px;">
+        <div class="symptom-item" onclick="toggle(this, 'merokok')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Merokok (aktif)</div>
+            <div class="symptom-desc">Perokok aktif, minimal 1 batang per hari</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'kopi')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Konsumsi kopi berlebihan</div>
+            <div class="symptom-desc">Lebih dari 2 cangkir kopi per hari</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'alkohol')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Konsumsi alkohol</div>
+            <div class="symptom-desc">Konsumsi minuman beralkohol secara reguler</div>
+          </div>
+        </div>
+        <div class="symptom-item" onclick="toggle(this, 'obatNSAID')">
+          <div class="checkbox"></div>
+          <div class="symptom-text">
+            <div class="symptom-name">Sering konsumsi obat pereda nyeri (NSAID)</div>
+            <div class="symptom-desc">Ibuprofen, aspirin, atau sejenisnya tanpa makan terlebih dahulu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scale-question">
+        <div class="scale-q-label">Seberapa besar tingkat stres Anda belakangan ini?</div>
+        <div class="scale-options" id="stresOpts">
+          <div class="scale-opt selected" onclick="setScale('stres', 1, this)">Rendah</div>
+          <div class="scale-opt" onclick="setScale('stres', 2, this)">Sedang</div>
+          <div class="scale-opt" onclick="setScale('stres', 3, this)">Tinggi</div>
+          <div class="scale-opt" onclick="setScale('stres', 4, this)">Sangat Tinggi</div>
+        </div>
+      </div>
+
+      <div class="scale-question">
+        <div class="scale-q-label">Sudah berapa lama gejala ini Anda rasakan?</div>
+        <div class="scale-options" id="durasiOpts">
+          <div class="scale-opt selected" onclick="setScale('durasi', 1, this)">&lt; 1 minggu</div>
+          <div class="scale-opt" onclick="setScale('durasi', 2, this)">1–4 minggu</div>
+          <div class="scale-opt" onclick="setScale('durasi', 3, this)">1–3 bulan</div>
+          <div class="scale-opt" onclick="setScale('durasi', 4, this)">&gt; 3 bulan</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-back" onclick="goTo(2)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="display:inline-block;vertical-align:middle;margin-right:4px">
+          <path d="M11 7H3M6 4L3 7l3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Kembali
+      </button>
+      <button class="btn-next" onclick="diagnose()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="white" stroke-width="1.6"/>
+          <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Analisis Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-wrap" id="resultWrap">
+    <div id="resultContent"></div>
+    <button class="btn-restart" onclick="restart()">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <path d="M2 7.5A5.5 5.5 0 0 1 7.5 2c1.8 0 3.4.87 4.4 2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M11 1v3.5H7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 7.5A5.5 5.5 0 0 1 7.5 13c-1.8 0-3.4-.87-4.4-2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Mulai Ulang Pemeriksaan
+    </button>
+  </div>
+
+</div>
+
+<script>
+const symptoms = new Set();
+const scales = { stres: 1, durasi: 1 };
+
+function toggle(el, key) {
+  el.classList.toggle('checked');
+  if (symptoms.has(key)) symptoms.delete(key);
+  else symptoms.add(key);
+}
+
+function setScale(key, val, el) {
+  scales[key] = val;
+  const group = el.parentElement;
+  group.querySelectorAll('.scale-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function getFreq(key) {
+  const el = document.querySelector(`[data-key="${key}-freq"]`);
+  return el ? parseInt(el.value) : 1;
+}
+
+let currentStep = 1;
+
+function goTo(step) {
+  document.getElementById('step' + currentStep)?.classList.remove('active');
+  currentStep = step;
+  document.getElementById('step' + step)?.classList.add('active');
+  updateProgress(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(step) {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot' + i);
+    dot.className = 'step-dot';
+    if (i < step) {
+      dot.classList.add('done');
+      dot.textContent = ''; // hide number, CSS shows checkmark
+    } else if (i === step) {
+      dot.classList.add('active');
+      dot.textContent = i;
+    } else {
+      dot.textContent = i;
+    }
+  }
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('line' + i).style.width = i < step ? '100%' : '0%';
+  }
+}
+
+// ── Expert System (Forward Chaining) ──
+function diagnose() {
+  const s = symptoms;
+  const stres = scales.stres;
+  const durasi = scales.durasi;
+
+  let score = 0;
+  let evidence_positive = [];
+  let evidence_negative = [];
+  let isGERD = false, isGastritis = false, isTukak = false;
+
+  // R1: Heartburn + Regurgitasi
+  if (s.has('heartburn') && s.has('regurgitasi')) {
+    isGERD = true; score += 35;
+    evidence_positive.push({ text: 'Heartburn + regurgitasi (tanda khas GERD)', color: '#e85252' });
+  } else if (s.has('heartburn')) {
+    score += 20;
+    evidence_positive.push({ text: 'Heartburn (gejala GERD / iritasi esofagus)', color: '#e09820' });
+  } else if (s.has('regurgitasi')) {
+    score += 15; isGERD = true;
+    evidence_positive.push({ text: 'Regurgitasi asam lambung', color: '#e85252' });
+  }
+
+  // R2: Triad gastritis
+  if (s.has('nyeriUlu') && s.has('mual') && s.has('kembung')) {
+    isGastritis = true; score += 25;
+    evidence_positive.push({ text: 'Triad nyeri ulu hati + mual + kembung (gastritis)', color: '#e09820' });
+  } else {
+    if (s.has('nyeriUlu')) { score += 10; evidence_positive.push({ text: 'Nyeri / perih ulu hati', color: '#e09820' }); }
+    if (s.has('mual'))     { score += 5;  evidence_positive.push({ text: 'Mual / ingin muntah', color: '#e09820' }); }
+    if (s.has('kembung'))  { score += 5;  evidence_positive.push({ text: 'Perut kembung / begah', color: '#e09820' }); }
+  }
+
+  // R3: Muntah darah
+  if (s.has('muntah')) {
+    isTukak = true; score += 30;
+    evidence_positive.push({ text: 'Muntah (darah/gelap) — memerlukan penanganan segera', color: '#e85252' });
+  }
+
+  // R4: NSAID + nyeri
+  if (s.has('obatNSAID') && s.has('nyeriUlu')) {
+    isTukak = true; score += 15;
+    evidence_positive.push({ text: 'Penggunaan NSAID + nyeri lambung (risiko tukak)', color: '#e85252' });
+  }
+
+  // R5: Pola makan
+  if (s.has('telatMakan'))       { score += 8; evidence_positive.push({ text: 'Sering telat / melewatkan makan', color: '#e09820' }); }
+  if (s.has('makanPedas'))       { score += 5; evidence_positive.push({ text: 'Sering konsumsi makanan pedas', color: '#e09820' }); }
+  if (s.has('makanAsam') && (isGERD || s.has('heartburn')))    { score += 7; evidence_positive.push({ text: 'Makanan asam memperburuk GERD', color: '#e09820' }); }
+  if (s.has('makanBerlemak') && isGERD)  { score += 5; evidence_positive.push({ text: 'Makanan berlemak memperlambat pengosongan lambung', color: '#e09820' }); }
+  if (s.has('porsiLebihan') && isGERD)   { score += 5; evidence_positive.push({ text: 'Makan berlebihan meningkatkan tekanan LES', color: '#e09820' }); }
+  if (s.has('tidurSetelahMakan') && isGERD) { score += 8; evidence_positive.push({ text: 'Tidur/rebahan pasca makan (refluks nokturnal)', color: '#e85252' }); }
+
+  // R6: Kebiasaan
+  if (s.has('merokok')) { score += 8; evidence_positive.push({ text: 'Merokok melemahkan sfingter LES dan meningkatkan asam', color: '#e09820' }); }
+  if (s.has('kopi'))    { score += 5; evidence_positive.push({ text: 'Kopi berlebihan merangsang sekresi asam lambung', color: '#e09820' }); }
+  if (s.has('alkohol')) { score += 8; evidence_positive.push({ text: 'Alkohol mengiritasi mukosa lambung', color: '#e09820' }); }
+
+  // R7: Stres
+  if (stres >= 3) { score += 8; evidence_positive.push({ text: 'Stres tinggi meningkatkan sekresi asam lambung', color: '#e09820' }); }
+
+  // R8: Durasi
+  if (durasi >= 3) { score += 10; evidence_positive.push({ text: 'Gejala berlangsung lebih dari 1 bulan (kronis)', color: '#e85252' }); }
+
+  // Faktor protektif
+  if (!s.has('telatMakan') && !s.has('makanPedas')) evidence_negative.push({ text: 'Pola makan teratur dan tidak terlalu pedas', color: '#4fbc8a' });
+  if (!s.has('merokok'))                             evidence_negative.push({ text: 'Tidak merokok', color: '#4fbc8a' });
+  if (!s.has('alkohol') && !s.has('kopi'))           evidence_negative.push({ text: 'Tidak konsumsi alkohol / kopi berlebihan', color: '#4fbc8a' });
+  if (stres <= 2)                                    evidence_negative.push({ text: 'Tingkat stres relatif terkontrol', color: '#4fbc8a' });
+
+  // Diagnosis
+  let diagnosis, statusClass, severity, sevColor, desc, recos;
+
+  if (score === 0 && symptoms.size === 0) {
+    diagnosis = 'Tidak Ada Gejala Signifikan';
+    statusClass = 'status-ok'; severity = 5; sevColor = 'var(--ok)';
+    desc = 'Berdasarkan data yang dimasukkan, tidak ada gejala lambung yang signifikan ditemukan. Kondisi lambung Anda tampaknya baik.';
+    recos = [
+      'Pertahankan pola makan sehat dan teratur',
+      'Minum air putih yang cukup (sekitar 8 gelas per hari)',
+      'Tetap aktif berolahraga untuk menjaga kesehatan pencernaan',
+    ];
+  } else if (isTukak || score >= 65) {
+    diagnosis = isTukak ? 'Suspek Tukak Lambung / Ulkus Peptikum' : 'GERD Berat / Gastritis Parah';
+    statusClass = 'status-danger'; severity = 90; sevColor = 'var(--danger)';
+    desc = 'Gejala Anda menunjukkan kemungkinan kondisi serius seperti tukak lambung atau GERD parah. Segera konsultasikan dengan dokter atau kunjungi fasilitas kesehatan.';
+    recos = [
+      'Segera konsultasikan dengan dokter gastroenterologi — jangan ditunda',
+      'Kemungkinan perlu endoskopi atau pemeriksaan H. pylori',
+      'Hindari NSAID, aspirin, dan alkohol sepenuhnya',
+      'Makan porsi kecil dan sering, hindari pemicu',
+      'Hentikan merokok — memperlambat penyembuhan tukak',
+    ];
+  } else if (isGERD && score >= 40) {
+    diagnosis = 'Suspek GERD (Gastroesophageal Reflux Disease)';
+    statusClass = 'status-warn'; severity = 65; sevColor = 'var(--warn)';
+    desc = 'Gejala Anda konsisten dengan GERD, kondisi di mana asam lambung naik ke kerongkongan. Perlu perubahan gaya hidup dan kemungkinan pengobatan.';
+    recos = [
+      'Tinggikan kepala tempat tidur 15–20 cm saat tidur',
+      'Tunggu minimal 3 jam sebelum berbaring setelah makan',
+      'Turunkan berat badan jika kelebihan (mengurangi tekanan pada LES)',
+      'Makan porsi kecil, hindari makanan berlemak, pedas, dan asam',
+      'Hentikan merokok dan hindari alkohol serta kopi berlebihan',
+      'Konsultasi dokter untuk kemungkinan obat PPI (proton pump inhibitor)',
+    ];
+  } else if (isGastritis || score >= 25) {
+    diagnosis = 'Suspek Gastritis (Peradangan Lambung)';
+    statusClass = 'status-warn'; severity = 45; sevColor = 'var(--warn)';
+    desc = 'Gejala Anda menunjukkan kemungkinan gastritis, yaitu peradangan pada dinding lambung. Perubahan pola makan dan istirahat cukup dapat membantu.';
+    recos = [
+      'Konsumsi makanan yang menenangkan lambung: pisang, oatmeal, jahe',
+      'Makan teratur setiap 3–4 jam, jangan biarkan lambung terlalu kosong',
+      'Hindari makanan pedas, asam, berlemak, dan minuman bersoda',
+      'Kelola stres dengan relaksasi, meditasi, atau olahraga ringan',
+      'Antasida dapat meredakan gejala, namun konsultasikan dengan apoteker atau dokter',
+    ];
+  } else {
+    diagnosis = 'Iritasi Lambung Ringan';
+    statusClass = 'status-ringan'; severity = 20; sevColor = '#e8c030';
+    desc = 'Gejala Anda masih tergolong ringan dan mungkin merupakan iritasi lambung sementara akibat pola makan atau stres. Perubahan kebiasaan sederhana dapat membantu.';
+    recos = [
+      'Perbaiki pola makan: makan teratur, hindari makanan pemicu',
+      'Perbanyak minum air putih hangat',
+      'Cukup tidur dan istirahat',
+      'Kelola stres — lambung sangat sensitif terhadap kondisi psikologis',
+    ];
+  }
+
+  const html = `
+    <div class="result-main-card">
+      <div class="result-hero">
+        <div class="status-circle ${statusClass}">
+          <div class="status-circle-inner"></div>
+        </div>
+        <div class="result-meta">
+          <h2>${diagnosis}</h2>
+          <p>${desc}</p>
+        </div>
+      </div>
+      <div class="severity-bar-wrap">
+        <div class="severity-label">
+          <span>Tingkat Keparahan Estimasi</span>
+          <span style="color:${sevColor};font-weight:700">${severity}%</span>
+        </div>
+        <div class="severity-track">
+          <div class="severity-fill" id="sevFill" style="width:0%;background:${sevColor}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <div class="ev-card-title">
+          <div class="ev-title-dot" style="background:#e85252"></div>
+          Faktor Risiko Ditemukan
+        </div>
+        ${evidence_positive.length === 0
+          ? '<div class="ev-item"><div class="ev-dot" style="background:var(--ok)"></div>Tidak ada faktor risiko signifikan</div>'
+          : evidence_positive.map(e => `<div class="ev-item"><div class="ev-dot" style="background:${e.color}"></div>${e.text}</div>`).join('')
+        }
+      </div>
+      <div class="ev-card">
+        <div class="ev-card-title">
+          <div class="ev-title-dot" style="background:#4fbc8a"></div>
+          Faktor Protektif
+        </div>
+        ${evidence_negative.length === 0
+          ? '<div class="ev-item"><div class="ev-dot" style="background:var(--warn)"></div>Faktor protektif minimal ditemukan</div>'
+          : evidence_negative.map(e => `<div class="ev-item"><div class="ev-dot" style="background:${e.color}"></div>${e.text}</div>`).join('')
+        }
+      </div>
+    </div>
+
+    <div class="reco-card">
+      <div class="reco-card-title">Rekomendasi Penanganan</div>
+      <div class="reco-list">
+        ${recos.map((r, i) => `
+          <div class="reco-item">
+            <div class="reco-num">${String(i+1).padStart(2,'0')}</div>
+            <div class="reco-text">${r}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Peringatan:</strong> Sistem ini adalah alat bantu edukatif berbasis <em>forward chaining</em>
+      dan tidak menggantikan diagnosis dokter. Jika gejala memburuk atau Anda ragu,
+      segera kunjungi dokter atau fasilitas kesehatan terdekat.
+    </div>
+  `;
+
+  document.getElementById('progressWrap').style.display = 'none';
+  for (let i = 1; i <= 3; i++) document.getElementById('step'+i)?.classList.remove('active');
+  const rw = document.getElementById('resultWrap');
+  rw.style.display = 'block';
+  document.getElementById('resultContent').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Mark step 4 as done
+  updateProgress(4);
+
+  setTimeout(() => {
+    const fill = document.getElementById('sevFill');
+    if (fill) fill.style.width = severity + '%';
+  }, 100);
+}
+
+function restart() {
+  symptoms.clear();
+  scales.stres = 1; scales.durasi = 1;
+  document.querySelectorAll('.symptom-item').forEach(el => el.classList.remove('checked'));
+  document.querySelectorAll('.scale-opt').forEach(el => el.classList.remove('selected'));
+  // Reset scale defaults
+  document.querySelectorAll('#stresOpts .scale-opt')[0]?.classList.add('selected');
+  document.querySelectorAll('#durasiOpts .scale-opt')[0]?.classList.add('selected');
+
+  document.getElementById('resultWrap').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'flex';
+  currentStep = 1;
+  document.getElementById('step1').classList.add('active');
+  updateProgress(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
